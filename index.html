@@ -43,7 +43,7 @@
 </head>
 <body>
   <h1>أداة فحص وتوليد يوزرات إنستقرام</h1>
-  <p>تقدر تفحص يوزر معيّن، أو تخلي الأداة تولّد لك يوزر متاح تلقائيًا بطول معيّن.</p>
+  <p>تقدر تفحص يوزر معيّن، أو تخلي الأداة تولّد لك يوزر متاح تلقائيًا بطول معيّن، ويبدأ دائمًا بحرف <strong>A</strong>.</p>
 
   <div class="card">
     <h2>1) فحص يوزر معيّن</h2>
@@ -58,9 +58,9 @@
 
   <div class="card">
     <h2>2) توليد يوزر متاح تلقائيًا</h2>
-    <p>اختر عدد الأحرف اللي تبيه، والأداة تحاول تلقائيًا تولّد لك يوزر إنجليزي (حروف + أرقام) متاح.</p>
+    <p>اختر عدد الأحرف اللي تبيه، والأداة تحاول تلقائيًا تولّد لك يوزر إنجليزي (حروف + أرقام) <strong>يبدأ بحرف A</strong>، وتشيك إذا متاح.</p>
     <div class="row">
-      <input id="lenInput" type="number" min="3" max="30" placeholder="طول اليوزر (مثال: 5)" />
+      <input id="lenInput" type="number" min="3" max="30" placeholder="طول اليوزر (مثال: 6)" />
       <button onclick="generateAvailable()">طلّع يوزر متاح</button>
     </div>
     <div id="autoResult"></div>
@@ -90,9 +90,11 @@
 
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
 
+    // توليد يوزر يبدأ دائمًا بحرف A والباقي عشوائي
     function randomUsername(len){
-      let u = "";
-      for(let i = 0; i < len; i++){
+      if(len < 1) return "";
+      let u = "a"; // أول حرف ثابت A
+      for(let i = 1; i < len; i++){
         u += chars[Math.floor(Math.random() * chars.length)];
       }
       return u;
@@ -120,7 +122,7 @@
         return;
       }
 
-      out.textContent = "جالس أبحث عن يوزر متاح...";
+      out.textContent = "جالس أبحث عن يوزر متاح يبدأ بحرف A...";
       const maxTries = 30;
 
       for(let i = 0; i < maxTries; i++){
@@ -128,7 +130,7 @@
         const available = await isAvailable(candidate);
 
         if(available === true){
-          out.innerHTML = `<span class='ok'>✔ وجدنا يوزر متاح:</span> <span class='info'><strong>${candidate}</strong></span>`;
+          out.innerHTML = `<span class='ok'>✔ وجدنا يوزر متاح يبدأ بـ A:</span> <span class='info'><strong>${candidate}</strong></span>`;
           return;
         }else if(available === null){
           out.textContent = "في مشكلة بالاتصال أو إنستقرام حدّ الطلبات. جرّب بعد شوي.";
