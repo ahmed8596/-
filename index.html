@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Username Tool</title>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#050816; color:#f9fafb; padding:24px; line-height:1.6; }
+    h1, h2 { margin-bottom:8px; }
+    h1 { font-size:24px; }
+    h2 { font-size:18px; margin-top:24px; }
+    p { font-size:14px; color:#9ca3af; }
+    .card { background:#020617; border:1px solid #1f2937; border-radius:16px; padding:16px 18px; margin-top:16px; max-width:420px; box-shadow:0 10px 40px rgba(0,0,0,0.45); }
+    .row { display:flex; gap:8px; margin-top:10px; }
+    input[type="text"], input[type="number"] {
+      padding:10px 12px;
+      flex:1;
+      font-size:14px;
+      border-radius:10px;
+      border:1px solid #374151;
+      background:#020617;
+      color:#e5e7eb;
+      outline:none;
+    }
+    input:focus { border-color:#4f46e5; box-shadow:0 0 0 1px rgba(79,70,229,0.4); }
+    button {
+      padding:10px 14px;
+      border:none;
+      border-radius:10px;
+      background:#4f46e5;
+      color:#f9fafb;
+      cursor:pointer;
+      font-size:14px;
+      white-space:nowrap;
+    }
+    button:hover { filter:brightness(1.08); }
+    #result, #autoResult { margin-top:10px; font-size:14px; }
+    .ok { color:#22c55e; }
+    .no { color:#f97373; }
+    .info { color:#e5e7eb; }
+    small { font-size:12px; color:#6b7280; }
+  </style>
+</head>
+<body>
+  <h1>أداة فحص وتوليد يوزرات إنستقرام</h1>
+  <p>تقدر تفحص يوزر معيّن، أو تخلي الأداة تولّد لك يوزر متاح تلقائيًا بطول معيّن.</p>
+
+  <div class="card">
+    <h2>1) فحص يوزر معيّن</h2>
+    <p>اكتب أي يوزر، ونعطيك إذا كان <span class="ok">متاح</span> أو <span class="no">محجوز</span>.</p>
+    <div class="row">
+      <input id="userInput" type="text" placeholder="مثال: A7med" />
+      <button onclick="checkUser()">فحص</button>
+    </div>
+    <div id="result"></div>
+    <small>ملاحظة: يعتمد على رد إنستقرام، أحيانًا قد يحد من الطلبات لو كررت الفحص كثير.</small>
+  </div>
+
+  <div class="card">
+    <h2>2) توليد يوزر متاح تلقائيًا</h2>
+    <p>اختر عدد الأحرف اللي تبيه، والأداة تحاول تلقائيًا تولّد لك يوزر إنجليزي (حروف + أرقام) متاح.</p>
+    <div class="row">
+      <input id="lenInput" type="number" min="3" max="30" placeholder="طول اليوزر (مثال: 5)" />
+      <button onclick="generateAvailable()">طلّع يوزر متاح</button>
+    </div>
+    <div id="autoResult"></div>
+    <small>الأداة تحاول عدّة أسماء عشوائية حتى تلاقي واحد متاح (بحد أقصى 30 محاولة لكل ضغطه).</small>
+  </div>
+
+  <script>
+    async function checkUser(){
+      const username = document.getElementById("userInput").value.trim();
+      const out = document.getElementById("result");
+      if(!username){ out.textContent = "اكتب يوزر أول."; return; }
+      out.textContent = "جارِ الفحص...";
+      const url = `https://www.instagram.com/${username}/?__a=1&__d=dis`;
+      try{
+        const res = await fetch(url, { method:"GET" });
+        if(res.status === 404){
+          out.innerHTML = `<span class='ok'>✔ اليوزر متاح</span>`;
+        } else if(res.status === 200){
+          out.innerHTML = `<span class='no'>✘ اليوزر محجوز</span>`;
+        } else {
+          out.textContent = "ما قدرنا نحدد الحالة، جرّب مرة ثانية.";
+        }
+      }catch(err){
+        out.textContent = "تعذّر الاتصال بإنستقرام، جرّب بعد شوي.";
+      }
+    }
+
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+    function randomUsername(len){
+      let u = "";
+      for(let i = 0; i < len; i++){
+        u += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return u;
+    }
+
+    async function isAvailable(username){
+      const url = `https://www.instagram.com/${username}/?__a=1&__d=dis`;
+      try{
+        const res = await fetch(url, { method:"GET" });
+        if(res.status === 404) return true;
+        if(res.status === 200) return false;
+        return null; // حالة غير معروفة
+      }catch(err){
+        return null; // مشكلة اتصال
+      }
+    }
+
+    async function generateAvailable(){
+      const lenInput = document.getElementById("lenInput");
+      const out = document.getElementById("autoResult");
+      const len = parseInt(lenInput.value, 10);
+
+      if(!len || len < 3 || len > 30){
+        out.textContent = "طول اليوزر لازم يكون بين 3 و 30 حرف.";
+        return;
+      }
+
+      out.textContent = "جالس أبحث عن يوزر متاح...";
+      const maxTries = 30;
+
+      for(let i = 0; i < maxTries; i++){
+        const candidate = randomUsername(len);
+        const available = await isAvailable(candidate);
+
+        if(available === true){
+          out.innerHTML = `<span class='ok'>✔ وجدنا يوزر متاح:</span> <span class='info'><strong>${candidate}</strong></span>`;
+          return;
+        }else if(available === null){
+          out.textContent = "في مشكلة بالاتصال أو إنستقرام حدّ الطلبات. جرّب بعد شوي.";
+          return;
+        }
+      }
+
+      out.textContent = "ما قدرنا نلاقي يوزر متاح بعد عدّة محاولات، جرّب طول مختلف أو حاول مرة ثانية.";
+    }
+  </script>
+</body>
+</html>
